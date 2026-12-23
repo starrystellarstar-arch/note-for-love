@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A Quiet Note For Astha</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #f0e9e4;
+      --paper: #fcfaf6;
+      --paper-shadow: #e6dbd2;
+      --ink: #2c2422;
+      --ink-muted: #70605a;
+      --rose: #c26d7c;
+      --rose-soft: #f1d4d8;
+      --sage: #8da182;
+      --gold: #c9a97d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      background:
+        radial-gradient(circle at 20% 10%, #f5e2e4 0%, transparent 45%),
+        radial-gradient(circle at 80% 90%, #e4ece0 0%, transparent 48%),
+        var(--bg-outer);
+      color: var(--ink);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 14px max(16px, env(safe-area-inset-bottom));
+      gap: 14px;
+    }
+
+    /* Fine cotton paper texture */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      background-image: radial-gradient(rgba(90, 72, 62, 0.25) 0.55px, transparent 0.55px);
+      background-size: 5px 5px;
+      z-index: 0;
+    }
+
+    /* Soft drifting petals */
+    #petals {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .petal {
+      position: absolute;
+      top: -20px;
+      width: 10px;
+      height: 10px;
+      background: linear-gradient(135deg, #f2ccd1, #fbecee);
+      border-radius: 75% 0 75% 0;
+      opacity: 0.55;
+      animation: driftDown linear infinite;
+    }
+
+    .petal.sage {
+      background: linear-gradient(135deg, #c1d0b8, #e6eee1);
+    }
+
+    @keyframes driftDown {
+      0% { transform: translateY(-20px) rotate(0deg) translateX(0); opacity: 0; }
+      15% { opacity: 0.6; }
+      85% { opacity: 0.4; }
+      100% { transform: translateY(108vh) rotate(320deg) translateX(30px); opacity: 0; }
+    }
+
+    /* Book stage */
+    .scene {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 380px;
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: 660px;
+      perspective: 1600px;
+    }
+
+    .book {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 88% 12%, rgba(235, 242, 231, 0.48), transparent 48%),
+        radial-gradient(circle at 12% 88%, rgba(247, 224, 227, 0.35), transparent 48%),
+        linear-gradient(168deg, #ffffff 0%, var(--paper) 65%, #f5efe8 100%);
+      border: 1px solid rgba(201, 169, 125, 0.28);
+      border-radius: 6px 20px 20px 6px;
+      box-shadow:
+        0 24px 55px rgba(72, 52, 44, 0.14),
+        inset 14px 0 24px rgba(120, 95, 80, 0.06);
+      padding: clamp(44px, 6.5vh, 56px) clamp(26px, 7vw, 34px) clamp(40px, 5.5vh, 48px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      transform-origin: left center;
+      transition:
+        transform 0.85s cubic-bezier(0.22, 0.88, 0.28, 1),
+        opacity 0.55s ease;
+      backface-visibility: hidden;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    /* Subtle hairline editorial frame */
+    .page::after {
+      content: "";
+      position: absolute;
+      inset: 14px 14px 14px 20px;
+      border: 1px solid rgba(201, 169, 125, 0.26);
+      border-radius: 3px 12px 12px 3px;
+      pointer-events: none;
+    }
+
+    /* Left book spine shadow */
+    .page::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 14px;
+      background: linear-gradient(90deg, rgba(105, 82, 68, 0.12), transparent);
+      pointer-events: none;
+    }
+
+    .page.flipped {
+      transform: rotateY(-165deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .page[data-index="0"] { z-index: 5; }
+    .page[data-index="1"] { z-index: 4; }
+    .page[data-index="2"] { z-index: 3; }
+    .page[data-index="3"] { z-index: 2; }
+    .page[data-index="4"] { z-index: 1; }
+
+    /* Top eyebrow label */
+    .eyebrow {
+      position: absolute;
+      top: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--sage);
+      white-space: nowrap;
+      z-index: 2;
+    }
+
+    /* Page counter */
+    .page-num {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+      opacity: 0.6;
+      z-index: 2;
+    }
+
+    h1 {
+      font-size: clamp(30px, 8.2vw, 37px);
+      font-weight: 500;
+      line-height: 1.16;
+      color: var(--ink);
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--rose);
+      font-weight: 400;
+    }
+
+    .lead {
+      font-size: clamp(18px, 4.9vw, 21px);
+      line-height: 1.54;
+      color: var(--ink);
+      max-width: 280px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .body-text {
+      font-size: clamp(17.5px, 4.7vw, 20px);
+      line-height: 1.62;
+      color: #362d2a;
+      max-width: 285px;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .body-text:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .signature {
+      margin-top: 14px;
+      font-size: 19px;
+      font-style: italic;
+      color: var(--rose);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Soft watercolor-style SVG blossom */
+    .blossom-main {
+      width: clamp(120px, 34vw, 152px);
+      height: clamp(120px, 34vw, 152px);
+      margin-top: clamp(12px, 2.2vh, 22px);
+      filter: drop-shadow(0 12px 22px rgba(180, 115, 125, 0.16));
+      animation: gentleSway 7s ease-in-out infinite;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes gentleSway {
+      0%, 100% { transform: rotate(-1.8deg) translateY(0); }
+      50% { transform: rotate(2deg) translateY(-4px); }
+    }
+
+    .mini-divider {
+      width: 110px;
+      height: 24px;
+      margin: clamp(10px, 1.8vh, 14px) 0;
+      opacity: 0.85;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .corner-sprig {
+      position: absolute;
+      width: clamp(70px, 19vw, 90px);
+      height: clamp(70px, 19vw, 90px);
+      opacity: 0.78;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .corner-sprig.tr { top: -2px; right: -2px; }
+    .corner-sprig.bl { bottom: -2px; left: -2px; transform: rotate(180deg); }
+
+    /* Minimal footer indicator */
+    .footer-indicator {
+      position: relative;
+      z-index: 2;
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #cbbeb5;
+      transition: transform 0.35s ease, background 0.35s ease;
+    }
+
+    .dot.active {
+      background: var(--rose);
+      transform: scale(1.45);
+    }
+
+    .swipe-note {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      opacity: 0.75;
+    }
+  </style>
+</head>
+<body>
+  <div id="petals"></div>
+
+  <!-- Soft Watercolor SVG Definitions -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <radialGradient id="petalGrad1" cx="40%" cy="35%" r="70%">
+        <stop offset="0%" stop-color="#fdf0f2" />
+        <stop offset="65%" stop-color="#f2cdd3" />
+        <stop offset="100%" stop-color="#e3a6b0" />
+      </radialGradient>
+      <radialGradient id="petalGrad2" cx="45%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#fff7f8" />
+        <stop offset="70%" stop-color="#f5d9dd" />
+        <stop offset="100%" stop-color="#e6b3bc" />
+      </radialGradient>
+      <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#b7c9aa" />
+        <stop offset="100%" stop-color="#7c9670" />
+      </linearGradient>
+
+      <!-- Main soft blossom -->
+      <symbol id="soft-blossom" viewBox="0 0 220 220">
+        <!-- Soft sage leaves -->
+        <path d="M110,118 C65,98 40,68 48,46 C76,56 96,86 110,118 Z" fill="url(#leafGrad)" opacity="0.72" />
+        <path d="M110,118 C155,98 180,68 172,46 C144,56 124,86 110,118 Z" fill="url(#leafGrad)" opacity="0.68" />
+        <path d="M110,118 C92,158 98,188 110,196 C122,188 128,158 110,118 Z" fill="url(#leafGrad)" opacity="0.58" />
+        <!-- Outer organic petals -->
+        <path d="M110,112 C82,92 52,58 76,34 C96,20 118,54 110,112 Z" fill="url(#petalGrad1)" opacity="0.92" />
+        <path d="M110,112 C138,92 168,58 144,34 C124,20 102,54 110,112 Z" fill="url(#petalGrad2)" opacity="0.9" />
+        <path d="M110,112 C148,108 190,104 188,134 C184,158 144,142 110,112 Z" fill="url(#petalGrad1)" opacity="0.88" />
+        <path d="M110,112 C132,146 138,188 110,192 C82,188 88,146 110,112 Z" fill="url(#petalGrad2)" opacity="0.86" />
+        <path d="M110,112 C72,108 30,104 32,134 C36,158 76,142 110,112 Z" fill="url(#petalGrad1)" opacity="0.88" />
+        <!-- Soft inner highlight petals -->
+        <path d="M110,112 C94,94 86,68 104,64 C118,62 120,88 110,112 Z" fill="#fff6f7" opacity="0.72" />
+        <path d="M110,112 C126,102 146,102 142,118 C138,130 120,124 110,112 Z" fill="#fff6f7" opacity="0.64" />
+        <!-- Delicate golden-green stamens -->
+        <path d="M110,112 Q122,104 134,96" stroke="#7c9670" stroke-width="1.6" fill="none" stroke-linecap="round" />
+        <path d="M110,112 Q128,112 140,110" stroke="#8da182" stroke-width="1.5" fill="none" stroke-linecap="round" />
+        <path d="M110,112 Q122,122 132,128" stroke="#7c9670" stroke-width="1.5" fill="none" stroke-linecap="round" />
+        <circle cx="135" cy="95" r="2.6" fill="#d4b96c" />
+        <circle cx="141" cy="110" r="2.4" fill="#d4b96c" />
+        <circle cx="133" cy="129" r="2.4" fill="#d4b96c" />
+      </symbol>
+
+      <!-- Delicate corner sprig -->
+      <symbol id="sprig" viewBox="0 0 110 110">
+        <path d="M108,4 C80,14 54,32 34,62" stroke="#8da182" stroke-width="1.2" fill="none" opacity="0.75" />
+        <path d="M76,20 C68,6 52,10 56,24 C64,26 70,24 76,20 Z" fill="url(#leafGrad)" opacity="0.7" />
+        <path d="M56,36 C40,30 34,44 48,48 C52,44 54,40 56,36 Z" fill="url(#leafGrad)" opacity="0.65" />
+        <path d="M84,22 C96,26 98,42 84,38 C82,32 82,26 84,22 Z" fill="url(#petalGrad1)" opacity="0.88" />
+        <circle cx="34" cy="62" r="4.5" fill="url(#petalGrad1)" opacity="0.9" />
+      </symbol>
+
+      <!-- Minimal botanical divider -->
+      <symbol id="vine-divider" viewBox="0 0 140 28">
+        <line x1="10" y1="14" x2="54" y2="14" stroke="#c9a97d" stroke-width="0.9" opacity="0.65" />
+        <line x1="86" y1="14" x2="130" y2="14" stroke="#c9a97d" stroke-width="0.9" opacity="0.65" />
+        <path d="M70,14 C62,6 54,10 60,18 C64,18 68,16 70,14 Z" fill="url(#leafGrad)" opacity="0.8" />
+        <path d="M70,14 C78,6 86,10 80,18 C76,18 72,16 70,14 Z" fill="url(#leafGrad)" opacity="0.8" />
+        <circle cx="70" cy="14" r="3.4" fill="url(#petalGrad1)" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="scene" id="scene">
+    <div class="book">
+
+      <!-- Page 1: Cover -->
+      <section class="page" data-index="0">
+        <svg class="corner-sprig tr"><use href="#sprig"/></svg>
+        <div class="eyebrow">For Astha</div>
+        <h1>Listen, I want to<br /><em>say something…</em></h1>
+        <p class="lead">
+          Just a quiet little note, folded gently—like a flower kept inside a favorite book.
+        </p>
+        <svg class="blossom-main"><use href="#soft-blossom"/></svg>
+        <div class="page-num">01 / 05</div>
+      </section>
+
+      <!-- Page 2 -->
+      <section class="page" data-index="1">
+        <svg class="corner-sprig bl"><use href="#sprig"/></svg>
+        <div class="eyebrow">Page Two</div>
+        <p class="body-text">
+          I’m only sharing this because I truly care about us understanding each other better—without hurting you or making you feel unheard.
+        </p>
+        <svg class="mini-divider"><use href="#vine-divider"/></svg>
+        <p class="body-text">
+          Sometimes, when you come to me with something that’s bothering you, my first instinct is to jump straight into fixing it.
+        </p>
+        <div class="page-num">02 / 05</div>
+      </section>
+
+      <!-- Page 3 -->
+      <section class="page" data-index="2">
+        <svg class="corner-sprig tr"><use href="#sprig"/></svg>
+        <div class="eyebrow">Page Three</div>
+        <p class="body-text">
+          I offer logic, steps, or a quick solution—not because I’m brushing off your feelings, and not because I don’t want to listen.
+        </p>
+        <svg class="mini-divider"><use href="#vine-divider"/></svg>
+        <p class="body-text">
+          In my head, protecting you and trying to take your pain away is simply how I show that I care.
+        </p>
+        <div class="page-num">03 / 05</div>
+      </section>
+
+      <!-- Page 4 -->
+      <section class="page" data-index="3">
+        <svg class="corner-sprig bl"><use href="#sprig"/></svg>
+        <div class="eyebrow">Page Four</div>
+        <p class="body-text">
+          I know that sometimes you just need me to sit beside you quietly and hear what you’re feeling. I’m genuinely learning to be better at that.
+        </p>
+        <svg class="mini-divider"><use href="#vine-divider"/></svg>
+        <p class="body-text">
+          When I offer solutions, please know it’s always coming from love—never from ignoring your heart.
+        </p>
+        <div class="page-num">04 / 05</div>
+      </section>
+
+      <!-- Page 5: Closing -->
+      <section class="page" data-index="4">
+        <svg class="corner-sprig tr"><use href="#sprig"/></svg>
+        <svg class="corner-sprig bl"><use href="#sprig"/></svg>
+        <div class="eyebrow">Always</div>
+        <p class="lead">
+          We can meet in the middle.
+        </p>
+        <svg class="mini-divider"><use href="#vine-divider"/></svg>
+        <p class="body-text">
+          Tell me whenever you just want me to listen, and know that my instinct to help is just my quiet way of loving you.
+        </p>
+        <svg class="blossom-main" style="width: clamp(92px, 25vw, 114px); height: clamp(92px, 25vw, 114px); margin-top: 8px;"><use href="#soft-blossom"/></svg>
+        <div class="signature">— Always yours, Shashank</div>
+        <div class="page-num">05 / 05</div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="footer-indicator">
+    <div class="dots" id="dots"></div>
+    <div class="swipe-note">Swipe or tap to turn the page</div>
+  </div>
+
+  <script>
+    // Soft drifting pink petals & sage leaves
+    const petalsWrap = document.getElementById("petals");
+    for (let i = 0; i < 16; i++) {
+      const p = document.createElement("div");
+      p.className = i % 3 === 0 ? "petal sage" : "petal";
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.animationDuration = 9 + Math.random() * 9 + "s";
+      p.style.animationDelay = Math.random() * 10 + "s";
+      p.style.transform = `scale(${0.6 + Math.random() * 0.7})`;
+      petalsWrap.appendChild(p);
+    }
+
+    const pages = Array.from(document.querySelectorAll(".page"));
+    const dotsWrap = document.getElementById("dots");
+    const scene = document.getElementById("scene");
+    let current = 0;
+
+    pages.forEach((_, i) => {
+      const d = document.createElement("span");
+      d.className = "dot" + (i === 0 ? " active" : "");
+      dotsWrap.appendChild(d);
+    });
+    const dots = Array.from(dotsWrap.querySelectorAll(".dot"));
+
+    function updateBook() {
+      pages.forEach((page, i) => {
+        page.classList.toggle("flipped", i < current);
+      });
+      dots.forEach((d, i) => d.classList.toggle("active", i === current));
+    }
+
+    function nextPage() {
+      if (current < pages.length - 1) {
+        current++;
+        updateBook();
+      }
+    }
+
+    function prevPage() {
+      if (current > 0) {
+        current--;
+        updateBook();
+      }
+    }
+
+    // Swipe support
+    let startX = 0;
+    let moved = false;
+
+    scene.addEventListener("touchstart", (e) => {
+      startX = e.changedTouches[0].screenX;
+      moved = false;
+    }, { passive: true });
+
+    scene.addEventListener("touchmove", () => {
+      moved = true;
+    }, { passive: true });
+
+    scene.addEventListener("touchend", (e) => {
+      const endX = e.changedTouches[0].screenX;
+      const diff = startX - endX;
+      if (Math.abs(diff) > 38) {
+        if (diff > 0) nextPage();
+        else prevPage();
+      }
+    }, { passive: true });
+
+    // Tap left/right side to turn page
+    scene.addEventListener("click", (e) => {
+      if (moved) return;
+      const rect = scene.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      if (clickX > rect.width * 0.42) {
+        nextPage();
+      } else {
+        prevPage();
+      }
+    });
+  </script>
+</body>
+</html>
